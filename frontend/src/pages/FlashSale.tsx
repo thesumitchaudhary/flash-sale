@@ -70,7 +70,12 @@ export function FlashSale() {
   const hasActiveReservation =
     reservation?.status === "ACTIVE" && remainingSeconds > 0;
   const confirmed = reservation?.status === "CONFIRMED";
-  const expired = reservation?.status === "EXPIRED";
+  const expired =
+    reservation?.status === "EXPIRED" ||
+    (reservation?.status === "ACTIVE" && remainingSeconds <= 0);
+  const canReserve = !hasActiveReservation && !soldOut;
+  const reserveLabel =
+    confirmed || expired ? "Reserve again" : "Reserve one unit";
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(251,191,36,0.12),_transparent_35%),linear-gradient(180deg,#020617,#0f172a)] px-4 py-8 text-slate-100">
@@ -114,7 +119,7 @@ export function FlashSale() {
                 {confirmed ? (
                   <StatusMessage
                     tone="success"
-                    message="Confirmed: this user already completed dummy payment."
+                    message="Confirmed: this reservation is paid. You can reserve another unit if stock remains."
                   />
                 ) : null}
 
@@ -125,21 +130,21 @@ export function FlashSale() {
                   />
                 ) : null}
 
-                {soldOut && !hasActiveReservation && !confirmed ? (
+                {soldOut && !hasActiveReservation ? (
                   <StatusMessage
                     tone="error"
                     message="Sold out: all units are reserved or already purchased."
                   />
                 ) : null}
 
-                {!hasActiveReservation && !confirmed && !soldOut ? (
+                {canReserve ? (
                   <button
                     type="button"
                     onClick={() => void reserve()}
                     disabled={actionLoading}
                     className="w-full rounded-xl bg-amber-400 px-4 py-3 font-semibold text-slate-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {actionLoading ? "Reserving..." : "Reserve one unit"}
+                    {actionLoading ? "Reserving..." : reserveLabel}
                   </button>
                 ) : null}
 
