@@ -11,7 +11,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
-    "concurrency-test": "tsx scripts/concurrency-test.ts --reset"
+    "concurrency-test": "tsx scripts/concurrency-test.ts --reset",
+    "lifecycle-test": "tsx scripts/reservation-lifecycle-test.ts"
   },
   "keywords": [],
   "author": "",
