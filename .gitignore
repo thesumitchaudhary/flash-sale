@@ -1,8 +1,14 @@
-node_modules/
-dist/
+# Environment variables
 .env
 .env.*
 !.env.example
-*.log
-.DS_Store
-backend/src/generated/prisma/
+
+# Dependencies and build
+node_modules/
+dist/
+
+# Local AI tools
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
