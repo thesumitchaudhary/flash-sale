@@ -1,12 +1,22 @@
 import { Redis } from "ioredis";
 import { env } from "./env.js";
 
+function shouldUseTls(redisUrl?: string): boolean {
+  if (env.redisTls) {
+    return true;
+  }
+  if (!redisUrl) {
+    return false;
+  }
+  return redisUrl.startsWith("rediss://") || redisUrl.includes("upstash.io");
+}
+
 export function createRedisConnection(): Redis {
   if (env.redisUrl) {
-    const useTls = env.redisUrl.startsWith("rediss://");
     return new Redis(env.redisUrl, {
       maxRetriesPerRequest: null,
-      ...(useTls ? { tls: {} } : {}),
+      enableReadyCheck: true,
+      ...(shouldUseTls(env.redisUrl) ? { tls: {} } : {}),
     });
   }
 
@@ -14,6 +24,7 @@ export function createRedisConnection(): Redis {
     host: env.redisHost,
     port: env.redisPort,
     ...(env.redisPassword ? { password: env.redisPassword } : {}),
+    ...(shouldUseTls() ? { tls: {} } : {}),
     maxRetriesPerRequest: null,
   });
 }

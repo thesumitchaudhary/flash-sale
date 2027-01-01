@@ -116,12 +116,15 @@ Backend (`backend/.env`):
 
 | Variable | Purpose |
 | --- | --- |
-| `PORT` | API port, default `5000` |
-| `DATABASE_URL` | PostgreSQL URL. Local Docker uses host port `5433` |
+| `PORT` | API port, default `5000`. Render injects this automatically |
+| `HOST` | Bind address, default `0.0.0.0` |
+| `DATABASE_URL` | Runtime PostgreSQL URL. Local Docker uses host port `5433`. Production uses Neon pooled URL |
+| `DIRECT_URL` | Prisma migration URL. Production uses Neon direct URL. Falls back to `DATABASE_URL` |
 | `REDIS_HOST` / `REDIS_PORT` | Local Redis |
-| `REDIS_URL` | Optional full Redis URL, including `rediss://` for TLS |
+| `REDIS_URL` | Full Redis URL. Use `rediss://` for Upstash TLS |
 | `REDIS_PASSWORD` | Optional Redis password |
-| `FRONTEND_URL` | CORS / Socket.IO origin |
+| `REDIS_TLS` | Set `true` to force TLS |
+| `FRONTEND_URL` | CORS / Socket.IO origin. Comma-separated origins are supported |
 | `RESERVATION_TTL_SECONDS` | Default `120` |
 | `RECOVERY_INTERVAL_MS` | Default `10000` |
 
@@ -264,15 +267,26 @@ This application has not been deployed, so there is no live URL yet.
 ### Backend on Render
 
 - Root directory: `backend`
-- Build: `npm install --include=dev && npx prisma generate && npm run build`
-- Start: `npx prisma migrate deploy && npx prisma db seed && node dist/server.js`
-- Env: `DATABASE_URL`, `REDIS_URL`, `FRONTEND_URL`, `NODE_ENV=production`
+- Build: `npm install && npm run build`
+- Start: `npx prisma migrate deploy && npx prisma db seed && npm start`
+- Env:
+  - `NODE_ENV=production`
+  - `HOST=0.0.0.0`
+  - `DATABASE_URL` = Neon pooled connection string
+  - `DIRECT_URL` = Neon direct connection string
+  - `REDIS_URL` = Upstash `rediss://` URL
+  - `FRONTEND_URL` = Vercel origin, for example `https://your-app.vercel.app`
+
+Prisma CLI uses `DIRECT_URL` when set, otherwise `DATABASE_URL`. Keep Neon credentials out of git.
 
 ### Frontend on Vercel
 
 - Root directory: `frontend`
 - Build: `npm run build`
-- Env: `VITE_API_URL`, `VITE_SOCKET_URL` set to the Render backend URL
+- Output: `dist`
+- Env:
+  - `VITE_API_URL` = Render backend URL
+  - `VITE_SOCKET_URL` = Render backend URL
 
 ### Sleeping backend instances
 

@@ -6,11 +6,12 @@
   "scripts": {
     "test": "tsx scripts/concurrency-test.ts",
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "prisma generate && tsc",
     "start": "node dist/server.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
+    "postinstall": "prisma generate",
     "concurrency-test": "tsx scripts/concurrency-test.ts --reset",
     "lifecycle-test": "tsx scripts/reservation-lifecycle-test.ts"
   },
@@ -26,7 +27,9 @@
     "express": "^5.3.0",
     "ioredis": "^6.2.0",
     "pg": "^8.23.1",
+    "prisma": "^7.10.1",
     "socket.io": "^4.8.4",
+    "tsx": "^4.23.18",
     "zod": "^4.6.7"
   },
   "type": "module",
@@ -35,8 +38,6 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
-    "prisma": "^7.10.1",
-    "tsx": "^4.23.18",
     "typescript": "^7.1.2"
   }
 }

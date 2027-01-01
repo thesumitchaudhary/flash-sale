@@ -59,8 +59,8 @@ const startServer = async () => {
     startReservationRecoveryJob();
     console.log("Reservation worker and recovery job started");
 
-    server.listen(env.port, () => {
-      console.log(`Server running on http://localhost:${env.port}`);
+    server.listen(env.port, env.host, () => {
+      console.log(`Server running on http://${env.host}:${env.port}`);
     });
   } catch (error) {
     console.error("Server startup failed:", error);

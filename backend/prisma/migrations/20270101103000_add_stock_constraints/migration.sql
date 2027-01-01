@@ -1,13 +1,24 @@
--- Enforce non-negative available stock that never exceeds total stock.
-ALTER TABLE "Product"
-ADD CONSTRAINT "valid_product_stock"
-CHECK (
-  "availableStock" >= 0
-  AND "availableStock" <= "totalStock"
-  AND "totalStock" >= 0
-);
+-- Idempotent follow-up for databases that applied the original init
+-- migration before these constraints existed.
+-- Fresh databases already receive both objects from 20270101094312_init.
 
--- A user may hold only one ACTIVE reservation at a time.
-CREATE UNIQUE INDEX "one_active_reservation_per_user"
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'valid_product_stock'
+  ) THEN
+    ALTER TABLE "Product"
+    ADD CONSTRAINT "valid_product_stock"
+    CHECK (
+      "availableStock" >= 0
+      AND "availableStock" <= "totalStock"
+      AND "totalStock" >= 0
+    );
+  END IF;
+END $$;
+
+CREATE UNIQUE INDEX IF NOT EXISTS "one_active_reservation_per_user"
 ON "Reservation" ("userId")
 WHERE "status" = 'ACTIVE';
